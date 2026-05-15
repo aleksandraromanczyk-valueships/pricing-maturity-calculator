@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pricing Maturity Calculator — Valueships</title>
+  <meta name="description" content="Find out which pricing archetype your company belongs to — and how much revenue you're leaving on the table. Based on the State of European SaaS Pricing 2026 report." />
+  <meta property="og:title" content="Pricing Maturity Calculator — Valueships" />
+  <meta property="og:description" content="4 questions. Find your pricing archetype and calculate your revenue leakage." />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --brand: #ff005e;
+      --brand-dark: #cc004b;
+      --brand-bg: #fff0f5;
+      --brand-border: #ffb3d1;
+      --text-primary: #111110;
+      --text-secondary: #6b6b68;
+      --text-tertiary: #9b9b97;
+      --bg-primary: #ffffff;
+      --bg-secondary: #f7f6f3;
+      --bg-tertiary: #f0ede8;
+      --border: rgba(0,0,0,0.1);
+      --border-strong: rgba(0,0,0,0.18);
+      --radius: 10px;
+      --radius-lg: 14px;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem 4rem;
+    }
+
+    /* NAV */
+    nav {
+      width: 100%;
+      max-width: 680px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2.5rem;
+    }
+
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      text-decoration: none;
+    }
+
+    .nav-logo svg { width: 26px; height: 26px; flex-shrink: 0; }
+
+    .nav-logo-text {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+    }
+
+    .nav-tag {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--brand);
+      background: var(--brand-bg);
+      border: 1px solid var(--brand-border);
+      border-radius: 20px;
+      padding: 4px 11px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    /* CARD */
+    .card {
+      background: var(--bg-primary);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      padding: 2rem 2rem;
+      width: 100%;
+      max-width: 680px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 4px 16px rgba(0,0,0,0.04);
+    }
+
+    /* PROGRESS */
+    .progress-bar {
+      height: 3px;
+      background: var(--bg-tertiary);
+      border-radius: 4px;
+      margin-bottom: 2rem;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 3px;
+      background: var(--brand);
+      border-radius: 4px;
+      transition: width 0.45s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    /* STEP */
+    .step { display: none; }
+    .step.active { display: block; animation: fadeUp 0.25s ease both; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .step-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 0.5rem;
+    }
+
+    .step-q {
+      font-size: 21px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.3;
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.01em;
+    }
+
+    .step-sub {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.7;
+      margin-bottom: 1.75rem;
+    }
+
+    /* ARR */
+    .arr-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 1.25rem;
+    }
+
+    .arr-symbol {
+      font-size: 26px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .arr-input {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 32px;
+      font-weight: 600;
+      border: none;
+      border-bottom: 2px solid var(--border-strong);
+      background: transparent;
+      color: var(--text-primary);
+      width: 240px;
+      padding: 4px 0;
+      outline: none;
+      transition: border-color 0.15s;
+      -moz-appearance: textfield;
+    }
+
+    .arr-input::-webkit-outer-spin-button,
+    .arr-input::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+    .arr-input:focus { border-bottom-color: var(--brand); }
+
+    .arr-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 1.75rem;
+    }
+
+    /* PILLS */
+    .pill-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-bottom: 1.75rem;
+    }
+
+    .pill-btn {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 18px;
+      font-size: 14px;
+      color: var(--text-primary);
+      cursor: pointer;
+      text-align: left;
+      line-height: 1.55;
+      transition: border-color 0.15s, background 0.15s, color 0.15s;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--brand);
+      background: var(--brand-bg);
+      color: var(--brand-dark);
+    }
+
+    .pill-btn.selected {
+      background: var(--brand-bg);
+      border-color: var(--brand);
+      color: var(--brand-dark);
+      font-weight: 500;
+    }
+
+    .pill-btn.preset {
+      padding: 8px 16px;
+      font-size: 13px;
+    }
+
+    /* NAV BUTTONS */
+    .nav-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-top: 0.5rem;
+    }
+
+    .btn-next {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--brand);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      padding: 13px 28px;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .btn-next:hover { background: var(--brand-dark); }
+    .btn-next:active { transform: scale(0.98); }
+
+    .btn-next:disabled {
+      background: var(--bg-tertiary);
+      color: var(--text-tertiary);
+      cursor: not-allowed;
+    }
+
+    .btn-back {
+      font-family: 'DM Sans', sans-serif;
+      background: transparent;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 13px 20px;
+      font-size: 15px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s;
+    }
+
+    .btn-back:hover {
+      border-color: var(--text-secondary);
+      color: var(--text-primary);
+    }
+
+    /* RESULT */
+    .archetype-name {
+      font-size: 23px;
+      font-weight: 600;
+      color: var(--text-primary);
+      letter-spacing: -0.015em;
+      line-height: 1.25;
+      margin-bottom: 0.3rem;
+    }
+
+    .class-line {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 1.5rem;
+    }
+
+    .insights-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 1.25rem;
+    }
+
+    .insight-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.25rem;
+    }
+
+    .insight-val {
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--brand);
+      letter-spacing: -0.02em;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+
+    .insight-lbl {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    .result-block {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      margin-bottom: 14px;
+    }
+
+    .dim-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .dim-row:last-child { border-bottom: none; }
+
+    .dim-name {
+      font-size: 13px;
+      color: var(--text-secondary);
+      width: 105px;
+      flex-shrink: 0;
+    }
+
+    .dim-bar-wrap {
+      flex: 1;
+      height: 5px;
+      background: var(--bg-tertiary);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .dim-bar-fill {
+      height: 5px;
+      border-radius: 3px;
+      transition: width 0.7s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    .dim-badge {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 3px 10px;
+      border-radius: 20px;
+      flex-shrink: 0;
+      min-width: 48px;
+      text-align: center;
+    }
+
+    .badge-low  { background: #ffe0ec; color: #990038; }
+    .badge-med  { background: #fff3cc; color: #7a5200; }
+    .badge-high { background: #dff5e8; color: #1a6b35; }
+
+    .desc-text {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.75;
+    }
+
+    .priority-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .priority-list li {
+      font-size: 13px;
+      color: var(--text-secondary);
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      gap: 10px;
+      line-height: 1.55;
+    }
+
+    .priority-list li:last-child { border-bottom: none; }
+
+    .priority-list li::before {
+      content: "→";
+      color: var(--brand);
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    /* CTA */
+    .cta-box {
+      background: var(--brand-bg);
+      border: 1px solid var(--brand-border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      margin-top: 1rem;
+    }
+
+    .cta-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--brand-dark);
+      margin-bottom: 0.5rem;
+    }
+
+    .cta-text {
+      font-size: 14px;
+      color: #990038;
+      line-height: 1.7;
+      margin-bottom: 1.25rem;
+    }
+
+    .btn-cta {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--brand);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      padding: 12px 24px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .btn-cta:hover { background: var(--brand-dark); }
+    .btn-cta:active { transform: scale(0.98); }
+
+    .restart-row {
+      margin-top: 1.25rem;
+      text-align: center;
+    }
+
+    /* FOOTER */
+    footer {
+      margin-top: 2.5rem;
+      font-size: 12px;
+      color: var(--text-tertiary);
+      text-align: center;
+      line-height: 1.7;
+    }
+
+    footer a {
+      color: var(--brand);
+      text-decoration: none;
+    }
+
+    footer a:hover { text-decoration: underline; }
+
+    /* DIVIDER */
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin-bottom: 1.75rem;
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 520px) {
+      body { padding: 1.25rem 0.75rem 3rem; }
+      .card { padding: 1.5rem 1.25rem; }
+      .step-q { font-size: 18px; }
+      .insights-grid { grid-template-columns: 1fr; }
+      .arr-input { font-size: 26px; width: 180px; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <a class="nav-logo" href="https://valueships.com" target="_blank" rel="noopener">
+      <svg viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <polygon points="13,2 24,22 13,17.5 2,22" fill="#ff005e"/>
+        <polygon points="13,2 13,17.5 2,22" fill="#cc004b" opacity="0.55"/>
+      </svg>
+      <span class="nav-logo-text">Valueships</span>
+    </a>
+    <span class="nav-tag">Pricing Maturity Calculator</span>
+  </nav>
+
+  <div class="card">
+    <div class="progress-bar"><div class="progress-fill" id="prog" style="width:20%"></div></div>
+
+    <!-- STEP 1 -->
+    <div class="step active" id="s1">
+      <div class="step-label">Step 1 of 4</div>
+      <div class="step-q">What is your company's current ARR?</div>
+      <div class="step-sub">We'll use this to calculate the actual revenue you may be leaving on the table each year due to pricing gaps.</div>
+      <div class="arr-input-wrap">
+        <span class="arr-symbol">€</span>
+        <input class="arr-input" id="arrInput" type="number" min="0" placeholder="0" />
+        <span style="font-size:15px;color:var(--text-secondary)">ARR</span>
+      </div>
+      <div class="arr-presets">
+        <button class="pill-btn preset arr-preset" data-val="500000">€500K</button>
+        <button class="pill-btn preset arr-preset" data-val="1000000">€1M</button>
+        <button class="pill-btn preset arr-preset" data-val="3000000">€3M</button>
+        <button class="pill-btn preset arr-preset" data-val="5000000">€5M</button>
+        <button class="pill-btn preset arr-preset" data-val="10000000">€10M</button>
+        <button class="pill-btn preset arr-preset" data-val="25000000">€25M+</button>
+      </div>
+      <div class="nav-row">
+        <button class="btn-next" id="s1next" disabled>Next →</button>
+      </div>
+    </div>
+
+    <!-- STEP 2 -->
+    <div class="step" id="s2">
+      <div class="step-label">Step 2 of 4 — Pricing Toolkit</div>
+      <div class="step-q">How would you describe your pricing infrastructure?</div>
+      <div class="step-sub">This covers your processes, tools, governance, and whether anyone is actually accountable for pricing outcomes.</div>
+      <div class="pill-grid" id="g-toolkit">
+        <button class="pill-btn" data-val="1">No real structure — decisions are ad hoc, there's no clear owner, and pricing isn't treated as a discipline.</button>
+        <button class="pill-btn" data-val="2">Something exists — basic tools and processes are in place, but they're not fully connected or optimized.</button>
+        <button class="pill-btn" data-val="3">Established function — clear ownership, advanced tools, governance across departments, and data-driven decisions.</button>
+      </div>
+      <div class="nav-row">
+        <button class="btn-back" id="s2back">← Back</button>
+        <button class="btn-next" id="s2next" disabled>Next →</button>
+      </div>
+    </div>
+
+    <!-- STEP 3 -->
+    <div class="step" id="s3">
+      <div class="step-label">Step 3 of 4 — Price Setting</div>
+      <div class="step-q">How does your company determine its prices?</div>
+      <div class="step-sub">This is the most polarized dimension in European SaaS — companies either have a deliberate process, or they barely have one at all.</div>
+      <div class="pill-grid" id="g-setting">
+        <button class="pill-btn" data-val="1">Cost-plus or competitive benchmarking — no formal strategy, no willingness-to-pay research, gut feel drives decisions.</button>
+        <button class="pill-btn" data-val="2">Partially value-based — we have some segmentation and test pricing models, but it's inconsistent.</button>
+        <button class="pill-btn" data-val="3">Fully value-based — we research WTP, run pricing experiments, and continuously refine based on data.</button>
+      </div>
+      <div class="nav-row">
+        <button class="btn-back" id="s3back">← Back</button>
+        <button class="btn-next" id="s3next" disabled>Next →</button>
+      </div>
+    </div>
+
+    <!-- STEP 4 -->
+    <div class="step" id="s4">
+      <div class="step-label">Step 4 of 4 — Price Execution</div>
+      <div class="step-q">How well does your pricing hold in practice?</div>
+      <div class="step-sub">Pricing can be well-designed and still leak heavily at the deal level. This measures what actually happens when sales closes.</div>
+      <div class="pill-grid" id="g-execution">
+        <button class="pill-btn" data-val="1">No real control — sales discounts freely, guidelines are routinely ignored, every deal is a fresh negotiation.</button>
+        <button class="pill-btn" data-val="2">Partial discipline — we have rules, but some deals slip through and discounting flexibility exists.</button>
+        <button class="pill-btn" data-val="3">Full adherence — guidelines are enforced, discounts are controlled, and price realization is consistently high.</button>
+      </div>
+      <div class="nav-row">
+        <button class="btn-back" id="s4back">← Back</button>
+        <button class="btn-next" id="s4next" disabled>See your result →</button>
+      </div>
+    </div>
+
+    <!-- RESULT -->
+    <div class="step" id="sResult">
+      <div class="step-label">Your pricing maturity result</div>
+      <div class="archetype-name" id="res-archetype-name"></div>
+      <div class="class-line" id="res-class-line"></div>
+
+      <div class="insights-grid">
+        <div class="insight-card">
+          <div class="insight-val" id="res-pct"></div>
+          <div class="insight-lbl">estimated MRR leakage</div>
+        </div>
+        <div class="insight-card">
+          <div class="insight-val" id="res-eur"></div>
+          <div class="insight-lbl">left on the table annually at your ARR</div>
+        </div>
+      </div>
+
+      <div class="result-block">
+        <div class="eyebrow">Your three dimensions</div>
+        <div id="dim-rows"></div>
+      </div>
+
+      <div class="result-block">
+        <div class="desc-text" id="res-desc"></div>
+      </div>
+
+      <div class="result-block">
+        <div class="eyebrow">Priority moves for your profile</div>
+        <ul class="priority-list" id="res-moves"></ul>
+      </div>
+
+      <div class="cta-box">
+        <div class="cta-title">Want to close the gap?</div>
+        <p class="cta-text" id="res-cta-text"></p>
+        <a class="btn-cta" href="https://valueships.com/contact" target="_blank" rel="noopener">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          Book a free 30-min consultation
+        </a>
+      </div>
+
+      <div class="restart-row">
+        <button class="btn-back" id="restartBtn">← Start over</button>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>
+    Based on the <strong>State of European SaaS Pricing 2026</strong> report by
+    <a href="https://valueships.com" target="_blank" rel="noopener">Valueships</a>
+    &amp; <a href="https://saasiest.com" target="_blank" rel="noopener">SaaSiest</a>.
+    <br>~100 C-suite respondents · 3 pricing dimensions · 5 market archetypes.
+  </footer>
+
+  <script>
+    const state = { arr: 0, toolkit: 0, setting: 0, execution: 0 };
+
+    const archetypes = {
+      LLL: {
+        name: 'LLL — The Improvisers',
+        classLine: 'Class 1 · Baseline profile · 3.9% of the market',
+        leakMin: 17, leakMax: 25,
+        desc: 'Pricing is reactive, deal-driven, and inconsistent. There\'s no real owner, no real process, and no real enforcement. Every deal is effectively a fresh negotiation, and the outcome depends more on the rep\'s judgment than on any commercial logic the company has built. Revenue is left on the table systematically — not by accident, but by a design gap.',
+        moves: [
+          'Assign a single pricing owner (even part-time) so someone is accountable for decisions and outcomes.',
+          'Audit your pricing decisions from the last 6 months to identify patterns, inconsistencies, and quick wins.',
+          'Track three core pricing metrics: average discount rate, ARPU, and win rate by price point.',
+          'Stop cost-plus thinking — start asking what value you create, not what it costs.',
+          'Introduce a Good/Better/Best tier structure to anchor value and reduce deal improvisation.',
+          'Set discount guardrails: define the maximum discount allowed without approval.'
+        ],
+        cta: 'Your profile suggests pricing doesn\'t yet function as a discipline. The good news: from this starting point, every structural change delivers fast returns. Valueships works with companies at exactly this stage.'
+      },
+      MLL: {
+        name: 'MLL — The Tool Collectors',
+        classLine: 'Class 1 · 17–25% MRR leakage',
+        leakMin: 17, leakMax: 25,
+        desc: 'You\'ve started building — there\'s some pricing infrastructure in place, and someone is nominally responsible. But the tools and processes haven\'t translated into better pricing decisions. Setting still runs on cost-plus instinct or competitive mimicry, and execution is still largely undisciplined. The trap here is the illusion of progress: having the tools feels like having a system, but the output says otherwise.',
+        moves: [
+          'Clarify pricing ownership: make one person accountable for pricing performance, not just the process.',
+          'Turn tools into routines — create a monthly pricing review using real data (discounts, churn, ARPU).',
+          'Standardize approval flows: define who approves discounts and under what thresholds.',
+          'Stop cost-plus thinking and start asking what value you create.',
+          'Define 3–4 customer segments so you can price based on value, not just company size.',
+          'Set discount guardrails with defined approval thresholds (e.g. >20% requires VP sign-off).'
+        ],
+        cta: 'You have the foundation. The problem is that your tools aren\'t yet driving better decisions. That gap is fixable — and it\'s exactly where Valueships helps.'
+      },
+      MMM: {
+        name: 'MMM — The Competent Operators',
+        classLine: 'Class 2 · Most common profile — 39.5% of European SaaS',
+        leakMin: 10, leakMax: 18,
+        desc: 'Balanced and functional pricing — typical SaaS maturity. You have established processes and aren\'t pricing blindly, but pricing hasn\'t become a source of competitive differentiation. Decisions get made, but rarely optimized. Revenue is captured, but routinely left on the table. It functions well enough not to be a problem — which is precisely why it never gets the attention it deserves.',
+        moves: [
+          'Conduct lightweight WTP research (Van Westendorp or Gabor-Granger) to validate price points with real customer data.',
+          'Align your pricing metric to the unit of value customers actually care about.',
+          'Run at least one controlled pricing experiment per quarter to move from gut feel to evidence.',
+          'Implement deal desk reporting that flags pricing deviations weekly, not at quarter-end.',
+          'Create a deal scoring framework tying discount levels to objective criteria (contract length, expansion potential).',
+          'Run quarterly price realization reviews comparing quoted vs. realized prices.'
+        ],
+        cta: 'You\'re in the majority — which is exactly why acting now matters. At this stage, every hour invested in pricing has a direct impact on NRR. Valueships has helped companies at this profile unlock tens of millions in additional monthly profit.'
+      },
+      MHH: {
+        name: 'MHH — The Revenue Optimizers',
+        classLine: 'Class 4 · 14.5% of the market',
+        leakMin: 6, leakMax: 12,
+        desc: 'Strong pricing strategy and execution, supported by developing infrastructure. You\'ve done the hard strategic work — pricing is sophisticated, data-driven, and value-anchored. Execution is disciplined: sales teams follow guidelines, discounting is controlled, and deals close at or near the intended price. The gap is at the infrastructure layer: Toolkit hasn\'t kept pace with the ambition of Setting and Execution.',
+        moves: [
+          'Build a systematic competitive pricing intelligence loop so market shifts are detected proactively.',
+          'Layer in dynamic or contextual pricing elements (geography, usage thresholds, contract length).',
+          'Formalize a pricing change management process including impact modeling and customer communication playbooks.',
+          'Automate pricing guardrails directly into your CPQ or billing system.',
+          'Benchmark price realization across segments, regions, and reps to identify and replicate top performers.',
+          'Establish a closed-loop feedback system where sales execution data feeds back into pricing strategy.'
+        ],
+        cta: 'You\'re close to best-in-class. Closing the Toolkit gap translates directly into more consistent value capture. A focused infrastructure build is likely the highest-ROI pricing investment available to you right now.'
+      },
+      HHH: {
+        name: 'HHH — The Pricing Masters',
+        classLine: 'Class 5 · Top of the market',
+        leakMin: 3, leakMax: 8,
+        desc: 'Best-in-class pricing: value-based, disciplined, and continuously optimized. Pricing works as a system. Value-based logic is embedded across the commercial motion, enforced consistently, and refined over time. You don\'t just price well — you use pricing as a strategic lever. Residual leakage reflects normal business complexity, not structural weakness.',
+        moves: [
+          'Build a pricing experimentation roadmap with quarterly A/B tests on packaging, price points, or discount logic.',
+          'Integrate pricing analytics into strategic planning so insights directly feed product and GTM decisions.',
+          'Establish a cross-functional pricing council (Product, Finance, Sales, CS) meeting quarterly.',
+          'Formalize a pricing change management process to de-risk every price move at scale.',
+          'Benchmark price realization across segments and regions to identify and replicate top performer practices.',
+          'Build a closed-loop system where win/loss by price and discount impact on retention feed strategy adjustments.'
+        ],
+        cta: 'You\'re operating at the top of the market. Even at this level, there\'s compounding value in systematic optimization. Valueships works with best-in-class teams to push the ceiling further.'
+      }
+    };
+
+    function getArchetype(t, s, e) {
+      const score = t + s + e;
+      if (t === 3 && s === 3 && e === 3) return archetypes.HHH;
+      if (t <= 2 && s === 3 && e === 3) return archetypes.MHH;
+      if (t === 2 && s === 2 && e === 2) return archetypes.MMM;
+      if (t >= 2 && s <= 1 && e <= 1) return archetypes.MLL;
+      if (score <= 4) return archetypes.LLL;
+      if (score <= 6) return archetypes.MMM;
+      if (score === 7) return archetypes.MHH;
+      return archetypes.HHH;
+    }
+
+    function fmtEur(n) {
+      if (n >= 1000000) return '€' + (n / 1000000).toFixed(1) + 'M';
+      if (n >= 1000) return '€' + Math.round(n / 1000) + 'K';
+      return '€' + Math.round(n);
+    }
+
+    function barColor(v) { return v === 1 ? '#ff005e' : v === 2 ? '#e8a020' : '#22913a'; }
+    function barWidth(v) { return v === 1 ? '25%' : v === 2 ? '60%' : '92%'; }
+    function badgeClass(v) { return v === 1 ? 'badge-low' : v === 2 ? 'badge-med' : 'badge-high'; }
+    function lvl(v) { return v === 1 ? 'Low' : v === 2 ? 'Medium' : 'High'; }
+
+    function showResult() {
+      const { arr, toolkit, setting, execution } = state;
+      const a = getArchetype(toolkit, setting, execution);
+      const midLeak = (a.leakMin + a.leakMax) / 2 / 100;
+      const leaked = arr * midLeak;
+
+      document.getElementById('res-archetype-name').textContent = a.name;
+      document.getElementById('res-class-line').textContent = a.classLine;
+      document.getElementById('res-pct').textContent = a.leakMin + '–' + a.leakMax + '%';
+      document.getElementById('res-eur').textContent = fmtEur(Math.round(leaked / 10000) * 10000);
+      document.getElementById('res-desc').textContent = a.desc;
+      document.getElementById('res-cta-text').textContent = a.cta;
+
+      const dims = [
+        { name: 'Toolkit', val: toolkit },
+        { name: 'Price Setting', val: setting },
+        { name: 'Execution', val: execution }
+      ];
+      document.getElementById('dim-rows').innerHTML = dims.map(d =>
+        `<div class="dim-row">
+          <span class="dim-name">${d.name}</span>
+          <div class="dim-bar-wrap"><div class="dim-bar-fill" style="width:${barWidth(d.val)};background:${barColor(d.val)}"></div></div>
+          <span class="dim-badge ${badgeClass(d.val)}">${lvl(d.val)}</span>
+        </div>`
+      ).join('');
+
+      document.getElementById('res-moves').innerHTML = a.moves.map(m => `<li>${m}</li>`).join('');
+
+      goStep('Result');
+      document.getElementById('prog').style.width = '100%';
+    }
+
+    function goStep(n) {
+      document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+      document.getElementById('s' + n).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      const p = { 1: '20%', 2: '45%', 3: '70%', 4: '90%' };
+      if (p[n]) document.getElementById('prog').style.width = p[n];
+    }
+
+    document.querySelectorAll('.arr-preset').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.arr-preset').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        state.arr = parseInt(btn.dataset.val);
+        document.getElementById('arrInput').value = state.arr;
+        document.getElementById('s1next').disabled = false;
+      });
+    });
+
+    document.getElementById('arrInput').addEventListener('input', function () {
+      state.arr = parseInt(this.value) || 0;
+      document.querySelectorAll('.arr-preset').forEach(b => b.classList.remove('selected'));
+      document.getElementById('s1next').disabled = state.arr <= 0;
+    });
+
+    document.getElementById('s1next').addEventListener('click', () => goStep(2));
+    document.getElementById('s2back').addEventListener('click', () => goStep(1));
+    document.getElementById('s3back').addEventListener('click', () => goStep(2));
+    document.getElementById('s4back').addEventListener('click', () => goStep(3));
+    document.getElementById('s2next').addEventListener('click', () => goStep(3));
+    document.getElementById('s3next').addEventListener('click', () => goStep(4));
+    document.getElementById('s4next').addEventListener('click', () => showResult());
+
+    document.getElementById('restartBtn').addEventListener('click', () => {
+      state.arr = 0; state.toolkit = 0; state.setting = 0; state.execution = 0;
+      document.getElementById('arrInput').value = '';
+      document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('selected'));
+      ['s1next','s2next','s3next','s4next'].forEach(id => document.getElementById(id).disabled = true);
+      goStep(1);
+      document.getElementById('prog').style.width = '20%';
+    });
+
+    ['toolkit', 'setting', 'execution'].forEach((dim, i) => {
+      const nextId = 's' + (i + 2) + 'next';
+      document.querySelectorAll('#g-' + dim + ' .pill-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#g-' + dim + ' .pill-btn').forEach(b => b.classList.remove('selected'));
+          btn.classList.add('selected');
+          state[dim] = parseInt(btn.dataset.val);
+          document.getElementById(nextId).disabled = false;
+        });
+      });
+    });
+  </script>
+</body>
+</html>
